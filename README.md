@@ -14,7 +14,13 @@ py -3.13 -m venv .venv
 .venv/Scripts/python src/01_coletar.py                 # baixa brutos (≈ 10 min na 1ª vez)
 .venv/Scripts/python src/02_tratar_validar.py          # gera tratados + relatório
 .venv/Scripts/python src/04_sensibilidade_juros.py     # sensibilidade a juros 2022–2025 (usa futuros do MT5)
+.venv/Scripts/python src/05_estudo_evento.py           # N1, N3, N5: estudo de evento e canal de juros
+.venv/Scripts/python src/06_garch.py                   # N2, N3: GJR-GARCH, choque z, ranking, cone de volatilidade
+.venv/Scripts/python src/07_tecnica.py                 # N4: médias móveis, volume, gaps e backtest
+.venv/Scripts/python src/08_figuras.py                 # figuras para slides e legado
 ```
+
+No Windows, defina `PYTHONIOENCODING=utf-8` se o console mostrar erro de codificação ao imprimir.
 
 **MetaTrader 5 (opcional):** os scripts abaixo exigem um terminal MT5 aberto e conectado e só leem cotações.
 - `src/01b_coletar_mt5.py` atualiza o DI futuro e o dólar futuro em `dados/brutos/mt5/`. Esses CSVs ficam no repositório, então quem não tem MT5 roda só os passos 1 e 2.
@@ -66,7 +72,9 @@ Os resultados completos, inclusive a medida com o Tesouro prefixado e a janela a
 | `dados/manuais/` | Insumos preenchidos à mão (calendário de eventos) |
 | `dados/tratados/` | Séries prontas para análise (CSV UTF-8, datas ISO, ponto decimal) |
 | `dados/metadados/` | Fontes, dicionário, relatório de validação, decisões, manifesto |
-| `src/` | `comum.py` (universo e datas), `01_coletar.py`, `02_tratar_validar.py` |
+| `src/` | `comum.py` (universo e datas), coleta (01, 01b), tratamento (02), conferência MT5 (03), sensibilidade (04), análise (05–08, com `analise_comum.py`) |
+| `resultados/tabelas/` | Saídas da análise em CSV (`n1_*` estudo de evento, `n2_*` GARCH, `n3_*` ranking, `n4_*` técnica, `n5_*` juros) |
+| `resultados/figuras/` | Figuras em PNG com fonte e data de corte |
 
 ## Convenções principais
 
@@ -83,19 +91,19 @@ O detalhe por arquivo (URL, unidade, tratamento) está em `dados/metadados/fonte
 
 | Série | Fonte primária | Período | Data de coleta | Arquivo na base |
 |---|---|---|---|---|
-| Ações (10): abertura, máxima, mínima, fechamento, volume. PETR4, BBAS3, ITUB4, VALE3, CYRE3, MRVE3, MGLU3, LREN3, TAEE11, EGIE3 | B3 (COTAHIST) | 02/01/13 a 18/11/26 | 19/11/2026 | `acoes_diarias.csv` |
-| Proventos e desdobramentos (ajuste dos preços) | Yahoo Finance, conferido com B3 e MetaTrader 5; correções em `dados/manuais/` | 01/02/13 a 17/11/26 | 19/11/2026 | `eventos_corporativos.csv` |
-| Índices: IBOV, IMOB, SMLL, IFNC, UTIL, ICON | B3 | 02/01/13 a 18/11/26 | 19/11/2026 | `indices_diarios.csv` |
-| CDI diário (SGS 12) | Banco Central do Brasil | 02/01/13 a 18/11/26 | 19/11/2026 | `cdi_diario.csv` |
-| Selic meta (SGS 432) | Banco Central do Brasil | 01/01/13 a 19/11/26 | 19/11/2026 | `selic_meta.csv` |
-| Dólar PTAX (compra e venda) | Banco Central do Brasil | 02/01/13 a 19/11/26 | 19/11/2026 | `ptax.csv` |
-| Focus: IPCA, Selic, Câmbio, Resultado primário (ano seguinte a cada eleição) | Banco Central do Brasil | anos de 2014, 2018, 2022, 2026 | 19/11/2026 | `focus.csv` |
-| Juro prefixado (1, 2, 3 anos), juro real IPCA+ (3, 5 anos), inflação implícita (3 anos) | Tesouro Nacional (Tesouro Direto) | 02/01/13 a 18/11/26 | 19/11/2026 | `juros_tesouro.csv` |
-| DI futuro, vencimentos de janeiro (27, 28, 29, 31, 33) | B3, obtido pelo MetaTrader 5 da corretora | 19/11/21 a 18/11/26 | 19/11/2026 | `futuros_diarios.csv` |
-| Dólar futuro (série contínua) | B3, obtido pelo MetaTrader 5 da corretora | 19/11/21 a 18/11/26 | 19/11/2026 | `futuros_diarios.csv` |
-| S&P 500, VIX, Brent (controles externos) | Yahoo Finance (fonte secundária) | 02/01/13 a 19/11/26 | 19/11/2026 | `controles_externos.csv` |
-| Datas dos balanços do 3º trimestre | CVM (dados abertos) e imprensa | 3º trimestre de 2014, 2018, 2022, 2026 | 19/11/2026 | `calendario_eventos.csv` |
-| Datas de Copom, FOMC, IPCA, IPCA-15 e turnos eleitorais | Banco Central, Federal Reserve, IBGE, TSE | anos de 2014, 2018, 2022, 2026 | 19/11/2026 | `calendario_eventos.csv` |
+| Ações (10): abertura, máxima, mínima, fechamento, volume. PETR4, BBAS3, ITUB4, VALE3, CYRE3, MRVE3, MGLU3, LREN3, TAEE11, EGIE3 | B3 (COTAHIST) | 02/01/13 a 27/11/26 | 10/12/2026 | `acoes_diarias.csv` |
+| Proventos e desdobramentos (ajuste dos preços) | Yahoo Finance, conferido com B3 e MetaTrader 5; correções em `dados/manuais/` | 01/02/13 a 17/11/26 | 10/12/2026 | `eventos_corporativos.csv` |
+| Índices: IBOV, IMOB, SMLL, IFNC, UTIL, ICON | B3 | 02/01/13 a 27/11/26 | 10/12/2026 | `indices_diarios.csv` |
+| CDI diário (SGS 12) | Banco Central do Brasil | 02/01/13 a 27/11/26 | 10/12/2026 | `cdi_diario.csv` |
+| Selic meta (SGS 432) | Banco Central do Brasil | 01/01/13 a 27/11/26 | 10/12/2026 | `selic_meta.csv` |
+| Dólar PTAX (compra e venda) | Banco Central do Brasil | 02/01/13 a 27/11/26 | 10/12/2026 | `ptax.csv` |
+| Focus: IPCA, Selic, Câmbio, Resultado primário (ano seguinte a cada eleição) | Banco Central do Brasil | anos de 2014, 2018, 2022, 2026 | 10/12/2026 | `focus.csv` |
+| Juro prefixado (1, 2, 3 anos), juro real IPCA+ (3, 5 anos), inflação implícita (3 anos) | Tesouro Nacional (Tesouro Direto) | 02/01/13 a 27/11/26 | 10/12/2026 | `juros_tesouro.csv` |
+| DI futuro, vencimentos de janeiro (27, 28, 29, 31, 33) | B3, obtido pelo MetaTrader 5 da corretora | 10/12/21 a 27/11/26 | 10/12/2026 | `futuros_diarios.csv` |
+| Dólar futuro (série contínua) | B3, obtido pelo MetaTrader 5 da corretora | 10/12/21 a 27/11/26 | 10/12/2026 | `futuros_diarios.csv` |
+| S&P 500, VIX, Brent (controles externos) | Yahoo Finance (fonte secundária) | 02/01/13 a 27/11/26 | 10/12/2026 | `controles_externos.csv` |
+| Datas dos balanços do 3º trimestre | CVM (dados abertos) e imprensa | 3º trimestre de 2014, 2018, 2022, 2026 | 10/12/2026 | `calendario_eventos.csv` |
+| Datas de Copom, FOMC, IPCA, IPCA-15 e turnos eleitorais | Banco Central, Federal Reserve, IBGE, TSE | anos de 2014, 2018, 2022, 2026 | 10/12/2026 | `calendario_eventos.csv` |
 <!-- fontes:fim -->
 
 ## Fontes e termos de uso

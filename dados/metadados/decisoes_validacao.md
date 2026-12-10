@@ -50,3 +50,18 @@ Correções aplicadas à base ficam em `dados/manuais/eventos_corporativos_manua
 | 19/11/2026 | Focus: base de cálculo 1 só existe a partir de 2022 (e para IPCA em 2014 e 2018) | API do BCB | Usar base 0 nas comparações entre eleições |
 | 19/11/2026 | Datas de balanço de 2014, 2018 e 2022 | Data de entrega do ITR do 3º trimestre à CVM. Em 2026 as 10 datas coincidem com as da imprensa | Usar a data da CVM e presumir divulgação após o fechamento |
 | 19/11/2026 | Petrobras, ITR do 3º trimestre de 2014 entregue só em 22/04/2015 | CVM | Fora das janelas; registrar como limitação (a empresa adiou o balanço auditado) |
+
+## Corte final e análise (10/12/2026)
+
+A data do seminário e das entregas foi antecipada para 10/12/2026. As decisões abaixo foram tomadas antes de examinar os resultados, salvo quando indicado.
+
+| Data | Ocorrência | Evidência | Decisão |
+|---|---|---|---|
+| 10/12/2026 | Recoleta com `--fim 2026-11-27` e tratamento com `--corte 2026-11-27` | Relatório de validação: 0 ATENÇÕES; última data comum 27/11/2026 | **Base congelada em 27/11/2026** (manifesto SHA-256 atualizado) |
+| 10/12/2026 | Na primeira chamada, o MT5 devolveu o DI só até 19/11 | O terminal ainda não tinha sincronizado o histórico; na segunda chamada veio completo até 27/11. A janela da corretora passou a começar em 10/12/2021 (antes, 19/11/2021) | Sem efeito: a sensibilidade usa 2022–2025 e foi recalculada com resultado idêntico |
+| 10/12/2026 | Opcionais O1–O4 | O prazo para decidir (22/11) passou sem decisão; a data de entrega foi antecipada | **Excluídos** do trabalho. Ficam como orientação futura no legado |
+| 10/12/2026 | BMP por carteira | O BMP é um teste de corte transversal e não pode ser calculado com 2 ações por carteira | Carteiras: CAR padronizado pela variância de previsão do modelo de mercado (abordagem de carteira, que já incorpora a correlação entre as ações), com Holm nas 4 carteiras em [0,+1]. BMP com ajuste de Kolari-Pynnönen aplicado às 10 ações juntas (`n1_bmp_kp.csv`) |
+| 10/12/2026 | N5 com o Tesouro (taxa da manhã) | Os betas por eleição somam os coeficientes de Δ_t e Δ_t+1 (Dimson) | Parte de juros no t0 = efeito × (taxa em t0+1 − taxa em t0−1). Aproximação registrada; para 2026 a medida principal é o DI1F29 (fechamento, mesmo horário das ações) com os betas de 2022–2025 |
+| 10/12/2026 | z do GARCH | Pré-registro: z = r_t0 / σ̂ | z sem descontar a média; `z_sem_media` também é salvo (diferença desprezível) |
+| 10/12/2026 | Ranking de \|z\| no histórico | Pede o z de todos os pregões | Modelo estimado na amostra inteira de cada ativo; posição do t0 entre todos os pregões (descritivo, dentro da amostra) |
+| 10/12/2026 | Backtest: dia sem retorno válido (cisões de ITUB4 2021 e MRVE3 2018) | `retorno_valido = False` | Retorno zero nesse dia, tanto na estratégia quanto em comprar e manter |

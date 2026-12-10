@@ -1,0 +1,7 @@
+periodo,serie,pregoes,retorno_anual_pct,vol_anual_pct,sharpe_cdi,max_drawdown_pct,excesso_medio_diario_bp
+total,estrategia,3401,15.2517,16.7166,0.3639,-30.8157,2.4145
+total,comprar_manter,3401,15.8773,27.6797,0.3276,-46.2089,3.5987
+"dentro [-20,+20]",estrategia,226,-2.4679,35.4560,-0.1736,-30.8157,-2.4428
+"dentro [-20,+20]",comprar_manter,226,-3.1114,43.2182,-0.0888,-31.3196,-1.5236
+fora,estrategia,3175,16.6294,14.4978,0.4797,-18.4878,2.7602
+fora,comprar_manter,3175,17.3630,26.2349,0.3807,-46.2089,3.9633
