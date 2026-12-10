@@ -10,3 +10,9 @@ orientacoes/
 
 # Entregas (legado e divulgação): só sobem depois da aprovação da coordenação
 entregas/
+
+# Geradores das entregas (legado, PDF, divulgação, slides): ficam só na máquina local
+src/09_legado.py
+src/10_pdf_word.ps1
+src/11_divulgacao.py
+src/12_slides_pptx.py
