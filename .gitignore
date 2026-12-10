@@ -7,3 +7,6 @@ dados/brutos/cvm_itr/
 # Documentos internos do grupo (ficam só na máquina local)
 PLANO_*.md
 orientacoes/
+
+# Entregas (legado e divulgação): só sobem depois da aprovação da coordenação
+entregas/
